@@ -1,0 +1,179 @@
+<app-cabecalho>
+  <h1 class="md:text-headline-lg">Membros</h1>
+  @if (dados(); as d) {
+    <span class="selo border border-outline-variant bg-surface-container-high tabular-nums">
+      <span class="icone text-base text-primary" aria-hidden="true">person</span>
+      {{ d.pessoas.length }} {{ d.pessoas.length === 1 ? 'pessoa' : 'pessoas' }} ·
+      {{ contasNoCla() }} {{ contasNoCla() === 1 ? 'conta' : 'contas' }} no clã
+    </span>
+  }
+</app-cabecalho>
+
+<main class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
+  @if (dados(); as d) {
+    @if (d.semDono.length) {
+      <section
+        aria-labelledby="sem-dono"
+        class="cartao flex flex-col gap-4 border-warning/60 p-4 md:p-6"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <h2
+            id="sem-dono"
+            class="selo bg-warning-container font-sans text-sm text-on-warning-container"
+          >
+            <span class="icone text-base" aria-hidden="true">link_off</span>
+            {{ d.semDono.length }}
+            {{ d.semDono.length === 1 ? 'conta sem dono' : 'contas sem dono' }}
+          </h2>
+          <p class="text-sm text-on-surface-variant">
+            Estão no clã, mas ainda não foram vinculadas a uma pessoa.
+          </p>
+        </div>
+        <ul class="grid max-h-96 gap-2 overflow-y-auto md:grid-cols-2 md:gap-4">
+          @for (conta of d.semDono; track conta.tag) {
+            <li
+              class="flex items-center justify-between gap-2 rounded-lg border border-outline-variant bg-surface-container-low p-3"
+            >
+              <div class="min-w-0">
+                <p class="truncate font-semibold">{{ conta.nome }}</p>
+                <p class="font-mono text-xs text-on-surface-variant">
+                  {{ conta.tag }} · CV {{ conta.cv }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="botao shrink-0 px-3 text-primary"
+                [attr.aria-label]="'Vincular ' + conta.nome + ' a uma pessoa'"
+                (click)="vinculando.set(conta)"
+              >
+                <span class="icone" aria-hidden="true">person_add</span>
+                Vincular
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (d.pessoas.length) {
+      <section aria-label="Busca e filtros" class="flex flex-wrap items-center gap-4">
+        <label class="relative w-full md:w-80">
+          <span class="sr-only">Buscar por nome, conta ou tag</span>
+          <span
+            class="icone absolute top-1/2 left-3 -translate-y-1/2 text-outline"
+            aria-hidden="true"
+            >search</span
+          >
+          <input
+            type="search"
+            class="campo pl-10"
+            placeholder="Buscar por nome, conta ou tag"
+            [(ngModel)]="busca"
+          />
+        </label>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Situação">
+          @for (filtro of filtros; track filtro.nome) {
+            <button
+              type="button"
+              class="botao px-3 text-xs md:px-4"
+              [class.botao-primario]="situacao() === filtro.situacao"
+              [attr.aria-pressed]="situacao() === filtro.situacao"
+              (click)="situacao.set(filtro.situacao)"
+            >
+              {{ filtro.nome }}
+            </button>
+          }
+        </div>
+        <button
+          type="button"
+          class="botao botao-primario w-full md:ml-auto md:w-auto"
+          (click)="criando.set(true)"
+        >
+          <span class="icone" aria-hidden="true">person_add</span>
+          Nova pessoa
+        </button>
+      </section>
+
+      <section aria-labelledby="lista" class="flex flex-col gap-4">
+        <h2 id="lista">Pessoas</h2>
+        <ul class="flex flex-col gap-2">
+          @for (pessoa of visiveis(); track pessoa.id) {
+            <li>
+              <a
+                [routerLink]="['/membros', pessoa.id]"
+                class="cartao grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 transition-colors hover:bg-surface-container-high md:grid-cols-[1.2fr_2fr_6rem_13rem_auto] md:px-6"
+              >
+                <span class="font-semibold wrap-anywhere">{{ pessoa.nome }}</span>
+                <span
+                  class="order-3 col-span-2 flex flex-wrap gap-2 text-sm text-on-surface-variant md:order-0 md:col-span-1"
+                >
+                  @for (conta of pessoa.contas; track conta.tag) {
+                    <span
+                      class="inline-flex items-center gap-1 rounded-lg bg-surface-container-highest px-2 py-1"
+                    >
+                      @if (conta.tag === pessoa.contaPrincipal) {
+                        <span class="icone icone-cheio text-sm text-primary" aria-hidden="true"
+                          >star</span
+                        >
+                        <span class="sr-only">Principal:</span>
+                      }
+                      {{ conta.nome }}
+                      @if (!conta.noCla) {
+                        (fora do clã)
+                      }
+                    </span>
+                  } @empty {
+                    Sem contas vinculadas
+                  }
+                </span>
+                <span class="order-4 text-sm md:order-0">{{ cargo(pessoa.cargo) }}</span>
+                <app-selo-situacao [pessoa]="pessoa" />
+                <span
+                  class="icone order-5 justify-self-end text-outline md:order-0"
+                  aria-hidden="true"
+                  >chevron_right</span
+                >
+              </a>
+            </li>
+          } @empty {
+            <li class="cartao p-8 text-center text-sm text-on-surface-variant">
+              Ninguém encontrado com essa busca e esse filtro.
+            </li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <section class="cartao flex flex-col items-center gap-4 p-8 text-center">
+        <span class="icone text-3xl text-primary" aria-hidden="true">group_off</span>
+        <div>
+          <h2 class="font-sans text-lg font-semibold">Nenhuma pessoa cadastrada ainda</h2>
+          <p class="mt-1 text-sm text-on-surface-variant">
+            Cadastre a primeira pessoa{{
+              d.semDono.length ? ' ou vincule uma das contas sem dono acima' : ''
+            }}.
+          </p>
+        </div>
+        <button type="button" class="botao botao-primario" (click)="criando.set(true)">
+          <span class="icone" aria-hidden="true">person_add</span>
+          Nova pessoa
+        </button>
+      </section>
+    }
+
+    @if (criando()) {
+      <app-pessoa-dialogo (salvo)="abrir($event)" (fechar)="criando.set(false)" />
+    }
+    @if (vinculando(); as conta) {
+      <app-vincular-dialogo
+        [conta]="conta"
+        [pessoas]="d.pessoas"
+        (salvo)="vinculou()"
+        (fechar)="vinculando.set(null)"
+      />
+    }
+  } @else if (membros.error()) {
+    <app-erro-ao-carregar [erro]="membros.error()" (tentar)="membros.reload()" />
+  } @else {
+    <p class="text-sm text-on-surface-variant" role="status">Carregando…</p>
+  }
+</main>
