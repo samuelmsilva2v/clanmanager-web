@@ -1,18 +1,19 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { Cabecalho } from '../compartilhado/cabecalho';
 import { ErroAoCarregar } from '../compartilhado/erro-ao-carregar';
+import { ListaPendentes } from '../compartilhado/lista-pendentes';
 import { MensagemDialogo } from '../compartilhado/mensagem-dialogo';
 import { ColetaStore } from '../core/coleta-store';
-import { data, diaEHora, falta, linkDoWhatsapp, plural } from '../core/formatos';
+import { diaEHora, falta, plural } from '../core/formatos';
 import { GuerraAtual, Pendente } from '../core/modelos';
-import { cobraveis, mensagemDoGrupo, mensagemPrivada } from './mensagens';
+import { cobraveis, totalDeAtaques } from '../core/pendencias';
+import { mensagemDoGrupo, mensagemPrivada } from './mensagens';
 
 @Component({
   selector: 'app-guerra',
-  imports: [Cabecalho, ErroAoCarregar, MensagemDialogo, RouterLink],
+  imports: [Cabecalho, ErroAoCarregar, ListaPendentes, MensagemDialogo],
   templateUrl: './guerra.html',
 })
 export class Guerra {
@@ -70,14 +71,13 @@ export class Guerra {
         this.estado()!
       ],
   );
-  protected readonly ataquesRestantes = computed(
-    () => this.dados()?.pendentes.reduce((soma, p) => soma + p.restantes, 0) ?? 0,
+  protected readonly ataquesRestantes = computed(() =>
+    totalDeAtaques(this.dados()?.pendentes ?? []),
   );
   protected readonly podeCobrar = computed(
-    () => this.estado() === 'EM_ANDAMENTO' && cobraveis(this.dados()!).length > 0,
+    () => this.estado() === 'EM_ANDAMENTO' && cobraveis(this.dados()!.pendentes).length > 0,
   );
 
-  protected readonly data = data;
   protected readonly plural = plural;
   protected readonly porcento = (n: number) =>
     `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
@@ -93,10 +93,8 @@ export class Guerra {
     this.mensagem.set(mensagemDoGrupo(this.dados()!, Date.now()));
   }
 
-  protected linkPrivado(pessoa: Pendente) {
-    return linkDoWhatsapp(
-      mensagemPrivada(this.dados()!, pessoa, this.coleta.agora()),
-      pessoa.whatsapp!,
-    );
-  }
+  protected readonly naConta = (conta: Pendente['contas'][number]) =>
+    plural(conta.restantes, 'ataque', 'ataques');
+  protected readonly privada = (pessoa: Pendente) =>
+    mensagemPrivada(this.dados()!, pessoa, this.coleta.agora());
 }

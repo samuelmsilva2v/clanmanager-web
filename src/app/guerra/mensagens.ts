@@ -1,15 +1,6 @@
-import { falta, plural } from '../core/formatos';
+import { falta } from '../core/formatos';
 import { GuerraAtual, Pendente } from '../core/modelos';
-
-const ataques = (n: number) => plural(n, 'ataque', 'ataques');
-
-/** "3 ataques (Lobo 2, Mini 1)"; as contas só aparecem quando são várias. */
-const oQueFalta = ({ restantes, contas }: Pendente) =>
-  ataques(restantes) +
-  (contas.length > 1 ? ` (${contas.map((c) => `${c.nome} ${c.restantes}`).join(', ')})` : '');
-
-/** Quem avisou ausência aparece na tela, mas não é cobrado. */
-export const cobraveis = (guerra: GuerraAtual) => guerra.pendentes.filter((p) => !p.ausenteAte);
+import { cobraveis, linhaDaMensagem, oQueFalta } from '../core/pendencias';
 
 export function mensagemDoGrupo(guerra: GuerraAtual, agora: number): string {
   const { nos, eles } = guerra;
@@ -18,7 +9,7 @@ export function mensagemDoGrupo(guerra: GuerraAtual, agora: number): string {
     `Placar: ${nos.nome} ${nos.estrelas} x ${eles.estrelas} ${eles.nome}`,
     '',
     'Falta atacar:',
-    ...cobraveis(guerra).map((p) => `• ${p.nome}: ${oQueFalta(p)}`),
+    ...cobraveis(guerra.pendentes).map(linhaDaMensagem),
     '',
     'Bora fechar essa guerra! 💪',
   ].join('\n');

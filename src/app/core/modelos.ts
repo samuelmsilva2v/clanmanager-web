@@ -84,8 +84,9 @@ export interface Pendente {
   nome: string;
   whatsapp: string | null;
   ausenteAte: string | null;
+  feitos: number;
   restantes: number;
-  contas: { tag: string; nome: string; cv: number; restantes: number }[];
+  contas: { tag: string; nome: string; cv: number; feitos: number; restantes: number }[];
 }
 
 export interface GuerraAtual {
@@ -108,6 +109,67 @@ export interface GuerraAtual {
     estrelas: number;
     destruicao: number;
   }[];
+}
+
+export interface Raide {
+  inicio: string;
+  fim: string;
+  encerrada: boolean;
+  parcial: boolean;
+  ouro: number;
+  ataques: number;
+  distritos: number;
+  concluidas: number;
+  /** De quem fez os 6 ataques; nula até o jogo fechar a conta. */
+  medalhas: number | null;
+  /** Nula nas raides antigas, que a API do jogo não detalha. */
+  participantes:
+    | {
+        conta: string;
+        pessoa: string | null;
+        exMembro: boolean;
+        ataques: number;
+        limite: number;
+        ouro: number;
+      }[]
+    | null;
+}
+
+/** `pendentes` é da primeira raide; sem distritos, a Capital não foi liberada. */
+export interface Capital {
+  liga: string;
+  trofeus: number;
+  distritos: { id: number; nome: string; nivel: number }[];
+  raides: Raide[];
+  pendentes: Pendente[];
+}
+
+export interface PontosDaConta {
+  tag: string;
+  nome: string;
+  cv: number;
+  pessoaId: string | null;
+  pessoa: string | null;
+  secundaria: boolean;
+  exMembro: boolean;
+  pontos: number;
+  parcial: boolean;
+}
+
+export interface EdicaoDosJogos {
+  mes: string;
+  inicio: string;
+  fim: string;
+  total: number;
+  exigidas: number;
+  cumpriram: number;
+  contas: PontosDaConta[];
+}
+
+export interface JogosDoCla {
+  minimo: number;
+  proximoInicio: string;
+  edicoes: EdicaoDosJogos[];
 }
 
 export interface Coleta {

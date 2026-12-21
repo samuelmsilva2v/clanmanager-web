@@ -1,0 +1,211 @@
+<app-cabecalho>
+  <h1 class="md:text-headline-lg">Capital</h1>
+  @if (atual()) {
+    <span
+      class="selo"
+      [class]="
+        emAndamento()
+          ? 'bg-success-container text-on-success-container'
+          : 'bg-surface-container-highest'
+      "
+    >
+      <span class="icone text-base" aria-hidden="true">{{
+        emAndamento() ? 'play_circle' : 'flag'
+      }}</span>
+      {{ emAndamento() ? 'Raide em andamento' : 'Raide encerrada' }}
+    </span>
+  }
+</app-cabecalho>
+
+<main class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
+  @if (dados(); as d) {
+    @if (atual(); as r) {
+      @if (r.parcial) {
+        <p class="rounded-lg bg-warning-container p-4 text-sm text-on-warning-container">
+          O app não estava ligado no fim desta raide. Os últimos ataques podem estar faltando.
+        </p>
+      }
+
+      <div class="grid gap-4 lg:grid-cols-12 lg:gap-6">
+        <section
+          aria-labelledby="resumo"
+          class="cartao flex flex-col gap-4 p-4 md:p-6 lg:col-span-8"
+        >
+          <h2
+            id="resumo"
+            class="border-b border-outline-variant pb-2 font-sans text-sm font-semibold text-on-surface-variant"
+          >
+            Raide de {{ data(r.inicio) }} a {{ data(r.fim) }}
+          </h2>
+          <dl class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            @for (n of numeros(); track n.nome) {
+              <div class="flex flex-col-reverse justify-end gap-1">
+                <dt class="text-xs font-semibold text-on-surface-variant">{{ n.nome }}</dt>
+                <dd
+                  class="font-headline text-headline-md tabular-nums md:text-headline-lg"
+                  [class.text-primary]="$first"
+                >
+                  {{ numero(n.valor) }}
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+        <section
+          aria-label="Tempo"
+          class="cartao flex flex-col justify-between gap-4 p-4 md:p-6 lg:col-span-4"
+        >
+          <div class="flex flex-col gap-1">
+            <span class="text-xs font-semibold text-on-surface-variant">{{
+              emAndamento() ? 'Tempo restante' : 'Situação'
+            }}</span>
+            <p class="font-headline text-headline-lg text-primary tabular-nums md:text-[40px]/12">
+              {{ emAndamento() ? tempo() : 'Encerrada' }}
+            </p>
+            <p class="text-sm text-on-surface-variant tabular-nums">
+              {{ emAndamento() ? 'Encerra ' : '' }}{{ diaEHora(r.fim) }}
+            </p>
+            @if (r.medalhas) {
+              <p class="text-sm tabular-nums">
+                {{ numero(r.medalhas) }} medalhas para quem fez 6 ataques
+              </p>
+            }
+          </div>
+          @if (podeCobrar()) {
+            <button type="button" class="botao botao-primario" (click)="escrever()">
+              <span class="icone" aria-hidden="true">chat</span>
+              Mensagem para o grupo
+            </button>
+          }
+        </section>
+      </div>
+
+      @if (r.participantes || emAndamento()) {
+        <section aria-labelledby="pendentes" class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="pendentes">{{ emAndamento() ? 'Falta atacar' : 'Ataques não usados' }}</h2>
+            @if (d.pendentes.length) {
+              <span class="selo bg-warning-container text-on-warning-container tabular-nums">
+                <span class="icone text-base" aria-hidden="true">group</span>
+                {{ plural(d.pendentes.length, 'pessoa', 'pessoas') }} ·
+                {{ plural(restantes(), 'ataque', 'ataques') }}
+              </span>
+            }
+          </div>
+          @for (grupo of grupos(); track grupo.titulo) {
+            <h3 class="flex items-center gap-2 text-sm font-semibold" [class]="grupo.cor">
+              <span class="icone" aria-hidden="true">{{ grupo.icone }}</span>
+              {{ grupo.titulo }}
+            </h3>
+            <app-lista-pendentes
+              [pendentes]="grupo.lista"
+              [cobrar]="emAndamento()"
+              [naConta]="naConta"
+              [mensagem]="privada"
+            />
+          } @empty {
+            <p class="cartao flex items-center gap-2 p-6 text-sm">
+              <span class="icone text-success" aria-hidden="true">check_circle</span>
+              Todo mundo usou todos os ataques.
+            </p>
+          }
+        </section>
+
+        <section aria-labelledby="participacao" class="flex flex-col gap-4">
+          <h2 id="participacao">Participação</h2>
+          <div class="cartao overflow-hidden">
+            <app-participacao [participantes]="r.participantes ?? []" />
+          </div>
+        </section>
+      }
+    }
+
+    @if (d.distritos.length) {
+      @if (!atual()) {
+        <p class="cartao p-6 text-sm text-on-surface-variant">Nenhuma raide registrada ainda.</p>
+      }
+      <section aria-labelledby="distritos" class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 id="distritos" class="mr-2">Distritos da Capital</h2>
+          <span class="selo bg-surface-container-highest">
+            <span class="icone text-base text-primary" aria-hidden="true">emoji_events</span>
+            {{ nomeDaLiga(d.liga) }}
+          </span>
+          <span class="selo bg-surface-container-highest tabular-nums">
+            <span class="icone text-base text-primary" aria-hidden="true">military_tech</span>
+            {{ numero(d.trofeus) }} troféus
+          </span>
+          @if (pico()) {
+            <span class="selo bg-surface-container-highest">
+              <span class="icone text-base text-primary" aria-hidden="true">castle</span>
+              Pico nível {{ pico() }}
+            </span>
+          }
+        </div>
+        <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          @for (distrito of d.distritos; track distrito.id) {
+            <li class="cartao flex items-center justify-between gap-2 p-4 text-sm">
+              <span class="font-semibold">{{ DISTRITOS[distrito.id] ?? distrito.nome }}</span>
+              <span class="shrink-0 text-primary">Nível {{ distrito.nivel }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <section class="cartao flex flex-col items-center gap-4 p-8 text-center">
+        <span class="icone text-3xl text-primary" aria-hidden="true">castle</span>
+        <div>
+          <h2 class="font-sans text-lg font-semibold">Capital bloqueada</h2>
+          <p class="mt-1 text-sm text-on-surface-variant">
+            A Capital ainda não foi liberada para o clã.
+          </p>
+        </div>
+      </section>
+    }
+
+    @if (anteriores().length) {
+      <section aria-labelledby="historico" class="flex flex-col gap-4">
+        <h2 id="historico">Raides anteriores</h2>
+        <ul class="flex flex-col gap-2">
+          @for (r of anteriores(); track r.inicio) {
+            <li>
+              <details class="group cartao overflow-hidden">
+                <summary
+                  class="flex cursor-pointer flex-wrap items-center gap-x-6 gap-y-1 p-4 text-sm tabular-nums hover:bg-surface-container-high md:px-6"
+                >
+                  <span class="flex w-full items-center gap-2 font-semibold md:w-auto md:flex-1">
+                    <span
+                      class="icone text-primary transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                      >expand_more</span
+                    >
+                    {{ data(r.inicio) }} a {{ data(r.fim) }}
+                  </span>
+                  <span class="text-primary">{{ numero(r.ouro) }} de ouro</span>
+                  <span>{{ plural(r.ataques, 'ataque', 'ataques') }}</span>
+                  <span>{{ plural(r.distritos, 'distrito', 'distritos') }}</span>
+                  @if (r.medalhas) {
+                    <span>{{ numero(r.medalhas) }} medalhas</span>
+                  }
+                </summary>
+                <div class="border-t border-outline-variant">
+                  <app-participacao [participantes]="r.participantes" />
+                </div>
+              </details>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (mensagem(); as texto) {
+      <app-mensagem-dialogo [texto]="texto" (fechar)="mensagem.set(null)" />
+    }
+  } @else if (capital.error()) {
+    <app-erro-ao-carregar [erro]="capital.error()" (tentar)="capital.reload()" />
+  } @else {
+    <p class="text-sm text-on-surface-variant" role="status">
+      {{ capital.isLoading() ? 'Carregando…' : 'Aguardando a primeira coleta.' }}
+    </p>
+  }
+</main>

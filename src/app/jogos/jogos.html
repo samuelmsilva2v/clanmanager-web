@@ -1,0 +1,110 @@
+<app-cabecalho>
+  <h1 class="md:text-headline-lg">Jogos do Clã</h1>
+  @if (emAndamento()) {
+    <span class="selo bg-success-container text-on-success-container tabular-nums">
+      <span class="icone text-base" aria-hidden="true">schedule</span>
+      Restam {{ restam() }}
+    </span>
+  }
+</app-cabecalho>
+
+<main class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
+  @if (dados(); as d) {
+    @if (!emAndamento()) {
+      <section class="cartao flex gap-4 border-primary/60 p-4 md:p-6">
+        <span class="icone text-2xl text-primary" aria-hidden="true">event_upcoming</span>
+        <div>
+          <h2 class="font-sans text-base font-semibold">
+            Próxima edição em {{ restam() }} ({{ diaEHora(d.proximoInicio) }})
+          </h2>
+          <p class="mt-1 text-sm text-on-surface-variant">
+            Ligue o app antes do início e depois do fim. Os pontos são a diferença entre o total de
+            cada conta nas duas coletas.
+          </p>
+        </div>
+      </section>
+    }
+
+    @if (atual(); as e) {
+      <dl class="grid gap-4 sm:grid-cols-3 lg:gap-6">
+        <div class="cartao flex flex-col gap-1 p-4 md:p-6">
+          <dt class="text-xs font-semibold text-on-surface-variant">Pontos do clã</dt>
+          <dd class="font-headline text-headline-lg text-primary tabular-nums md:text-[40px]/12">
+            {{ numero(e.total) }}
+          </dd>
+        </div>
+        <div class="cartao flex flex-col gap-1 p-4 md:p-6">
+          <dt class="text-xs font-semibold text-on-surface-variant">Mínimo por conta</dt>
+          <dd class="font-headline text-headline-lg tabular-nums md:text-[40px]/12">
+            {{ numero(d.minimo) }}
+          </dd>
+        </div>
+        <div class="cartao flex flex-col gap-1 p-4 md:p-6">
+          <dt class="text-xs font-semibold text-on-surface-variant">Cumpriram o mínimo</dt>
+          <dd class="font-headline text-headline-lg tabular-nums md:text-[40px]/12">
+            {{ e.cumpriram }} de {{ e.exigidas }}
+          </dd>
+          <dd class="text-xs text-on-surface-variant">Sem contar contas secundárias</dd>
+        </div>
+      </dl>
+
+      <section aria-labelledby="pontos" class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 id="pontos">Edição de {{ mes(e.mes) }}</h2>
+          @if (e.exigidas > e.cumpriram) {
+            <span class="selo bg-warning-container text-on-warning-container tabular-nums">
+              <span class="icone text-base" aria-hidden="true">warning</span>
+              {{ plural(e.exigidas - e.cumpriram, 'conta', 'contas') }} abaixo do mínimo
+            </span>
+          }
+        </div>
+        <app-tabela-jogos
+          class="cartao block overflow-hidden"
+          [contas]="e.contas"
+          [minimo]="d.minimo"
+        />
+      </section>
+    } @else {
+      <p class="text-sm text-on-surface-variant">
+        Nenhuma edição registrada ainda. A primeira aparece aqui quando começar.
+      </p>
+    }
+
+    @if (anteriores().length) {
+      <section aria-labelledby="historico" class="flex flex-col gap-4">
+        <h2 id="historico">Edições anteriores</h2>
+        <ul class="flex flex-col gap-2">
+          @for (e of anteriores(); track e.mes) {
+            <li>
+              <details class="group cartao overflow-hidden">
+                <summary
+                  class="flex cursor-pointer flex-wrap items-center gap-x-6 gap-y-1 p-4 text-sm tabular-nums hover:bg-surface-container-high md:px-6"
+                >
+                  <span class="flex w-full items-center gap-2 font-semibold md:w-auto md:flex-1">
+                    <span
+                      class="icone text-primary transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                      >expand_more</span
+                    >
+                    <span class="first-letter:uppercase">{{ mes(e.mes) }}</span>
+                  </span>
+                  <span class="text-primary">{{ numero(e.total) }} pontos</span>
+                  <span>{{ e.cumpriram }} de {{ e.exigidas }} cumpriram</span>
+                </summary>
+                <app-tabela-jogos
+                  class="block border-t border-outline-variant"
+                  [contas]="e.contas"
+                  [minimo]="d.minimo"
+                />
+              </details>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else if (jogos.error()) {
+    <app-erro-ao-carregar [erro]="jogos.error()" (tentar)="jogos.reload()" />
+  } @else {
+    <p class="text-sm text-on-surface-variant" role="status">Carregando…</p>
+  }
+</main>

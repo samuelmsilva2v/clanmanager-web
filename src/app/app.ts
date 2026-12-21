@@ -69,24 +69,15 @@ import { ColetaStore } from './core/coleta-store';
         class="fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col border-t border-outline-variant bg-surface-container-low pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         @for (item of menuDoCelular; track item.nome) {
-          @if (item.rota) {
-            <a
-              [routerLink]="item.rota"
-              routerLinkActive="text-primary"
-              ariaCurrentWhenActive="page"
-              class="flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium"
-            >
-              <span class="icone" aria-hidden="true">{{ item.icone }}</span>
-              {{ item.nome }}
-            </a>
-          } @else {
-            <span
-              class="flex min-h-14 flex-col items-center justify-center gap-1 text-xs text-outline"
-            >
-              <span class="icone" aria-hidden="true">{{ item.icone }}</span>
-              {{ item.nome }}<span class="sr-only"> (em breve)</span>
-            </span>
-          }
+          <a
+            [routerLink]="item.rota"
+            routerLinkActive="text-primary"
+            ariaCurrentWhenActive="page"
+            class="flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium"
+          >
+            <span class="icone" aria-hidden="true">{{ item.icone }}</span>
+            {{ item.nome }}
+          </a>
         }
       </nav>
     </div>
@@ -102,15 +93,14 @@ export class App {
   protected readonly menu: { nome: string; icone: string; rota?: string }[] = [
     { nome: 'Guerra', icone: 'swords', rota: '/guerra' },
     { nome: 'Liga', icone: 'emoji_events' },
-    { nome: 'Capital', icone: 'castle' },
-    { nome: 'Jogos', icone: 'sports_esports' },
+    { nome: 'Capital', icone: 'castle', rota: '/capital' },
+    { nome: 'Jogos', icone: 'sports_esports', rota: '/jogos' },
     { nome: 'Sorteio', icone: 'confirmation_number' },
     { nome: 'Membros', icone: 'group', rota: '/membros' },
     { nome: 'Mudanças', icone: 'history' },
   ];
-  protected readonly menuDoCelular = this.menu.filter((item) =>
-    ['Guerra', 'Liga', 'Capital', 'Membros'].includes(item.nome),
-  );
+  // shortcut: cabem 5 itens; com mais telas prontas, criar o botão "Mais" do Stitch.
+  protected readonly menuDoCelular = this.menu.filter((item) => item.rota);
 
   constructor() {
     effect(() => {
