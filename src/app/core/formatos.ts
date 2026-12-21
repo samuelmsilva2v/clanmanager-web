@@ -32,11 +32,33 @@ export function haQuantoTempo(iso: string, agora: number): string {
   return `em ${data(iso)}`;
 }
 
+export const plural = (n: number, um: string, varios: string) =>
+  `${numero(n)} ${n === 1 ? um : varios}`;
+
+/** Quanto falta: "1d 3h", "5h 42min", "8min". */
+export function falta(iso: string, agora: number): string {
+  const minutos = Math.max(0, Math.ceil((Date.parse(iso) - agora) / 60_000));
+  const horas = Math.floor(minutos / 60);
+  if (horas >= 24) return `${Math.floor(horas / 24)}d ${horas % 24}h`;
+  return horas ? `${horas}h ${minutos % 60}min` : `${minutos}min`;
+}
+
+/** "22/12 às 05:06" */
+export const diaEHora = (iso: string) => {
+  const d = new Date(iso);
+  const dia = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  return `${dia} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+};
+
 /** Só dígitos com o código do país → "+55 11 98412-3390". */
 export function whatsapp(digitos: string): string {
   const br = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(digitos);
   return br ? `+55 ${br[1]} ${br[2]}-${br[3]}` : `+${digitos}`;
 }
+
+/** Sem número, o WhatsApp pergunta para qual conversa ou grupo enviar. */
+export const linkDoWhatsapp = (texto: string, numero = '') =>
+  `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 
 /** Para busca: sem acento e em minúsculas. */
 export const semAcento = (texto: string) =>

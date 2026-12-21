@@ -71,6 +71,45 @@ export interface Ficha {
   historico: Historico;
 }
 
+export interface LadoDaGuerra {
+  nome: string;
+  estrelas: number;
+  destruicao: number;
+  ataques: number;
+}
+
+/** Sem `pessoaId`, é uma conta sem dono, com o nome do jogo. */
+export interface Pendente {
+  pessoaId: string | null;
+  nome: string;
+  whatsapp: string | null;
+  ausenteAte: string | null;
+  restantes: number;
+  contas: { tag: string; nome: string; cv: number; restantes: number }[];
+}
+
+export interface GuerraAtual {
+  estado: 'PREPARACAO' | 'EM_ANDAMENTO' | 'ENCERRADA';
+  parcial: boolean;
+  inicio: string;
+  fim: string;
+  tamanho: number;
+  ataquesPorConta: number;
+  nos: LadoDaGuerra;
+  eles: LadoDaGuerra;
+  pendentes: Pendente[];
+  ataques: {
+    ordem: number;
+    conta: string;
+    pessoa: string | null;
+    alvoPosicao: number;
+    alvo: string;
+    alvoCv: number;
+    estrelas: number;
+    destruicao: number;
+  }[];
+}
+
 export interface Coleta {
   inicio: string;
   fim: string;

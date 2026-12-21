@@ -1,4 +1,4 @@
-import { data, haQuantoTempo, mes, semAcento, whatsapp } from './formatos';
+import { data, falta, haQuantoTempo, mes, semAcento, whatsapp } from './formatos';
 
 describe('formatos', () => {
   it('formata datas sem deslocar o dia', () => {
@@ -17,6 +17,14 @@ describe('formatos', () => {
     expect(haQuantoTempo('2026-12-21T11:59:40Z', agora)).toBe('agora');
     expect(haQuantoTempo('2026-12-21T11:56:00Z', agora)).toBe('há 4 min');
     expect(haQuantoTempo('2026-12-21T09:30:00Z', agora)).toBe('há 2 h');
+  });
+
+  it('mostra quanto falta', () => {
+    const agora = Date.parse('2026-12-21T12:00:00Z');
+    expect(falta('2026-12-22T15:10:00Z', agora)).toBe('1d 3h');
+    expect(falta('2026-12-21T17:42:00Z', agora)).toBe('5h 42min');
+    expect(falta('2026-12-21T12:07:30Z', agora)).toBe('8min');
+    expect(falta('2026-12-21T11:00:00Z', agora)).toBe('0min');
   });
 
   it('ignora acento e maiúscula na busca', () => {

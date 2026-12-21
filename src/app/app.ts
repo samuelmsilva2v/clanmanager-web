@@ -100,7 +100,7 @@ export class App {
   );
 
   protected readonly menu: { nome: string; icone: string; rota?: string }[] = [
-    { nome: 'Guerra', icone: 'swords' },
+    { nome: 'Guerra', icone: 'swords', rota: '/guerra' },
     { nome: 'Liga', icone: 'emoji_events' },
     { nome: 'Capital', icone: 'castle' },
     { nome: 'Jogos', icone: 'sports_esports' },
