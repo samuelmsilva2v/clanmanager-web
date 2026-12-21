@@ -1,12 +1,13 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { Dialogo } from './compartilhado/dialogo';
 import { ColetaStore } from './core/coleta-store';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Dialogo, RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <div class="min-h-dvh pb-20 lg:pb-0 lg:pl-60">
       <aside
@@ -25,24 +26,16 @@ import { ColetaStore } from './core/coleta-store';
             </div>
           </div>
           <nav aria-label="Menu principal" class="flex flex-col gap-1">
-            @for (item of menu; track item.nome) {
-              @if (item.rota) {
-                <a
-                  [routerLink]="item.rota"
-                  routerLinkActive="border-outline-variant bg-surface-container-high text-primary"
-                  ariaCurrentWhenActive="page"
-                  class="flex min-h-12 items-center gap-2 rounded-lg border border-transparent px-4 text-sm font-semibold hover:bg-surface-container"
-                >
-                  <span class="icone" aria-hidden="true">{{ item.icone }}</span>
-                  {{ item.nome }}
-                </a>
-              } @else {
-                <span class="flex min-h-12 items-center gap-2 px-4 text-sm text-outline">
-                  <span class="icone" aria-hidden="true">{{ item.icone }}</span>
-                  {{ item.nome }}
-                  <span class="ml-auto text-xs">em breve</span>
-                </span>
-              }
+            @for (item of menu; track item.rota) {
+              <a
+                [routerLink]="item.rota"
+                routerLinkActive="border-outline-variant bg-surface-container-high text-primary"
+                ariaCurrentWhenActive="page"
+                class="flex min-h-12 items-center gap-2 rounded-lg border border-transparent px-4 text-sm font-semibold hover:bg-surface-container"
+              >
+                <span class="icone" aria-hidden="true">{{ item.icone }}</span>
+                {{ item.nome }}
+              </a>
             }
           </nav>
         </div>
@@ -66,9 +59,9 @@ import { ColetaStore } from './core/coleta-store';
 
       <nav
         aria-label="Menu inferior"
-        class="fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col border-t border-outline-variant bg-surface-container-low pb-[env(safe-area-inset-bottom)] lg:hidden"
+        class="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-outline-variant bg-surface-container-low pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        @for (item of menuDoCelular; track item.nome) {
+        @for (item of noCelular; track item.rota) {
           <a
             [routerLink]="item.rota"
             routerLinkActive="text-primary"
@@ -79,7 +72,34 @@ import { ColetaStore } from './core/coleta-store';
             {{ item.nome }}
           </a>
         }
+        <button
+          type="button"
+          class="flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium"
+          (click)="maisAberto.set(true)"
+        >
+          <span class="icone" aria-hidden="true">menu</span>
+          Mais
+        </button>
       </nav>
+
+      @if (maisAberto()) {
+        <app-dialogo titulo="Mais" (fechar)="maisAberto.set(false)">
+          <nav aria-label="Outras telas" class="flex flex-col gap-1 p-4">
+            @for (item of emMais; track item.rota) {
+              <a
+                [routerLink]="item.rota"
+                routerLinkActive="text-primary"
+                ariaCurrentWhenActive="page"
+                class="flex min-h-12 items-center gap-2 rounded-lg px-4 text-sm font-semibold hover:bg-surface-container-high"
+                (click)="maisAberto.set(false)"
+              >
+                <span class="icone text-primary" aria-hidden="true">{{ item.icone }}</span>
+                {{ item.nome }}
+              </a>
+            }
+          </nav>
+        </app-dialogo>
+      }
     </div>
   `,
 })
@@ -90,17 +110,18 @@ export class App {
     this.cla.hasValue() ? this.cla.value() : undefined,
   );
 
-  protected readonly menu: { nome: string; icone: string; rota?: string }[] = [
+  protected readonly menu = [
     { nome: 'Guerra', icone: 'swords', rota: '/guerra' },
-    { nome: 'Liga', icone: 'emoji_events' },
+    { nome: 'Liga', icone: 'emoji_events', rota: '/liga', emMais: true },
     { nome: 'Capital', icone: 'castle', rota: '/capital' },
     { nome: 'Jogos', icone: 'sports_esports', rota: '/jogos' },
-    { nome: 'Sorteio', icone: 'confirmation_number', rota: '/sorteio' },
+    { nome: 'Sorteio', icone: 'confirmation_number', rota: '/sorteio', emMais: true },
     { nome: 'Membros', icone: 'group', rota: '/membros' },
-    { nome: 'Mudanças', icone: 'history' },
+    { nome: 'Mudanças', icone: 'history', rota: '/mudancas', emMais: true },
   ];
-  // shortcut: cabem 5 itens; com mais telas prontas, criar o botão "Mais" do Stitch.
-  protected readonly menuDoCelular = this.menu.filter((item) => item.rota);
+  protected readonly noCelular = this.menu.filter((item) => !item.emMais);
+  protected readonly emMais = this.menu.filter((item) => item.emMais);
+  protected readonly maisAberto = signal(false);
 
   constructor() {
     effect(() => {

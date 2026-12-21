@@ -2,10 +2,10 @@ import { falta } from '../core/formatos';
 import { GuerraAtual, Pendente } from '../core/modelos';
 import { cobraveis, linhaDaMensagem, oQueFalta } from '../core/pendencias';
 
-export function mensagemDoGrupo(guerra: GuerraAtual, agora: number): string {
+export function mensagemDoGrupo(guerra: GuerraAtual, agora: number, rotulo = ''): string {
   const { nos, eles } = guerra;
   return [
-    `⚔️ Guerra contra ${eles.nome}: acaba em ${falta(guerra.fim, agora)}!`,
+    `⚔️ ${rotulo || 'Guerra'} contra ${eles.nome}: acaba em ${falta(guerra.fim, agora)}!`,
     `Placar: ${nos.nome} ${nos.estrelas} x ${eles.estrelas} ${eles.nome}`,
     '',
     'Falta atacar:',

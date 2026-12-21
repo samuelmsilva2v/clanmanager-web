@@ -1,0 +1,124 @@
+<app-cabecalho>
+  <h1 class="md:text-headline-lg">Liga</h1>
+  @if (atual(); as t) {
+    <span class="selo border border-outline-variant bg-surface-container-high tabular-nums">
+      <span class="icone text-base text-primary" aria-hidden="true">emoji_events</span>
+      {{ mes(t.temporada) }} ·
+      {{ t.encerrada ? 'encerrada' : t.dia ? 'dia ' + t.dia + ' de ' + t.dias : 'sorteio' }}
+    </span>
+  }
+</app-cabecalho>
+
+<main class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
+  @if (dados(); as d) {
+    @if (atual(); as t) {
+      @if (t.encerrada) {
+        <p class="cartao flex gap-2 p-4 text-sm text-on-surface-variant">
+          <span class="icone" aria-hidden="true">info</span>
+          Nenhuma temporada em andamento. Esta é a última registrada.
+        </p>
+      } @else if (t.guerra) {
+        <app-painel-guerra [guerra]="t.guerra" [rotulo]="rotulo()" />
+      } @else {
+        <p class="cartao p-6 text-sm">
+          O clã está inscrito. As guerras aparecem aqui quando o jogo sortear os adversários.
+        </p>
+      }
+
+      <div class="grid items-start gap-6" [class.lg:grid-cols-12]="t.proxima && !t.encerrada">
+        @if (!t.encerrada && t.proxima; as p) {
+          <section aria-labelledby="escalacao" class="flex flex-col gap-4 lg:col-span-5">
+            <div>
+              <h2 id="escalacao">Escalação do dia {{ p.dia }}</h2>
+              <p class="text-sm text-on-surface-variant">
+                {{ plural(p.contas.length, 'conta', 'contas') }} · a batalha começa
+                {{ diaEHora(p.inicio) }}
+              </p>
+            </div>
+            <ul class="cartao max-h-[28rem] divide-y divide-outline-variant overflow-y-auto">
+              @for (c of p.contas; track $index) {
+                <li class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                  <span class="min-w-0 font-semibold wrap-anywhere">
+                    {{ c.nome }}
+                    @if (c.pessoa) {
+                      <span class="font-normal text-on-surface-variant">({{ c.pessoa }})</span>
+                    }
+                  </span>
+                  <span class="shrink-0 text-on-surface-variant">CV {{ c.cv }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+        <section
+          aria-labelledby="classificacao"
+          class="flex flex-col gap-4"
+          [class.lg:col-span-7]="t.proxima && !t.encerrada"
+        >
+          <div>
+            <h2 id="classificacao">Classificação do grupo</h2>
+            <p class="text-sm text-on-surface-variant">
+              @if (d.nome) {
+                {{ nomeDaLiga(d.nome) }} ·
+              }
+              cada vitória soma 10 estrelas
+            </p>
+          </div>
+          <app-classificacao [clas]="t.classificacao" />
+        </section>
+      </div>
+
+      <section aria-labelledby="resumo" class="flex flex-col gap-4">
+        <h2 id="resumo">Resumo da temporada</h2>
+        <app-resumo-liga [liga]="t" />
+      </section>
+
+      @if (anteriores().length) {
+        <section aria-labelledby="anteriores" class="flex flex-col gap-4">
+          <h2 id="anteriores">Temporadas anteriores</h2>
+          <ul class="flex flex-col gap-2">
+            @for (a of anteriores(); track a.temporada) {
+              <li>
+                <details class="group cartao overflow-hidden">
+                  <summary
+                    class="flex cursor-pointer flex-wrap items-center gap-x-6 gap-y-1 p-4 text-sm tabular-nums hover:bg-surface-container-high md:px-6"
+                  >
+                    <span class="flex w-full items-center gap-2 font-semibold md:w-auto md:flex-1">
+                      <span
+                        class="icone text-primary transition-transform group-open:rotate-180"
+                        aria-hidden="true"
+                        >expand_more</span
+                      >
+                      <span class="first-letter:uppercase">{{ mes(a.temporada) }}</span>
+                    </span>
+                    <span class="text-primary">{{ posicao(a) }}º lugar</span>
+                    <span>{{ plural(estrelas(a), 'estrela', 'estrelas') }}</span>
+                  </summary>
+                  <div class="flex flex-col gap-4 border-t border-outline-variant p-4">
+                    <app-classificacao [clas]="a.classificacao" />
+                    <app-resumo-liga [liga]="a" />
+                  </div>
+                </details>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <section class="cartao flex flex-col items-center gap-4 p-8 text-center">
+        <span class="icone text-3xl text-primary" aria-hidden="true">emoji_events</span>
+        <div>
+          <h2 class="font-sans text-lg font-semibold">Nenhuma Liga registrada ainda</h2>
+          <p class="mt-1 text-sm text-on-surface-variant">
+            A Liga de Guerras acontece no começo do mês e pede pelo menos 15 participantes. Ligue o
+            app todos os dias enquanto ela durar.
+          </p>
+        </div>
+      </section>
+    }
+  } @else if (liga.error()) {
+    <app-erro-ao-carregar [erro]="liga.error()" (tentar)="liga.reload()" />
+  } @else {
+    <p class="text-sm text-on-surface-variant" role="status">Carregando…</p>
+  }
+</main>

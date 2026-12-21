@@ -1,4 +1,4 @@
-import { data, falta, haQuantoTempo, mes, semAcento, whatsapp } from './formatos';
+import { data, falta, haQuantoTempo, mes, nomeDaLiga, semAcento, whatsapp } from './formatos';
 
 describe('formatos', () => {
   it('formata datas sem deslocar o dia', () => {
@@ -25,6 +25,13 @@ describe('formatos', () => {
     expect(falta('2026-12-21T17:42:00Z', agora)).toBe('5h 42min');
     expect(falta('2026-12-21T12:07:30Z', agora)).toBe('8min');
     expect(falta('2026-12-21T11:00:00Z', agora)).toBe('0min');
+  });
+
+  it('traduz a liga', () => {
+    expect(nomeDaLiga('Titan League III')).toBe('Liga Titã III');
+    expect(nomeDaLiga('Legend League')).toBe('Liga Lendária');
+    expect(nomeDaLiga('Unranked')).toBe('Sem liga');
+    expect(nomeDaLiga('Nova League I')).toBe('Nova League I');
   });
 
   it('ignora acento e maiúscula na busca', () => {

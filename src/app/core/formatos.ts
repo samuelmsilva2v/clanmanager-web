@@ -73,3 +73,21 @@ export function mensagemDeErro(erro: unknown): string {
   }
   return 'Algo deu errado. Tente de novo.';
 }
+
+const LIGAS: Record<string, string> = {
+  Bronze: 'Bronze',
+  Silver: 'Prata',
+  Gold: 'Ouro',
+  Crystal: 'Cristal',
+  Master: 'Mestre',
+  Champion: 'Campeão',
+  Titan: 'Titã',
+  Legend: 'Lendária',
+};
+
+/** "Titan League III" → "Liga Titã III" */
+export function nomeDaLiga(liga: string): string {
+  if (!liga || liga === 'Unranked') return 'Sem liga';
+  const [, nome, divisao] = /^(\w+) League ?(\w*)$/.exec(liga) ?? [];
+  return LIGAS[nome] ? `Liga ${LIGAS[nome]} ${divisao}`.trim() : liga;
+}

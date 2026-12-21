@@ -1,14 +1,7 @@
 import { Pendente, Raide } from '../core/modelos';
-import { mensagemDoGrupo, nomeDaLiga } from './textos';
+import { mensagemDoGrupo } from './textos';
 
 describe('textos da Capital', () => {
-  it('traduz a liga', () => {
-    expect(nomeDaLiga('Titan League III')).toBe('Liga Titã III');
-    expect(nomeDaLiga('Legend League')).toBe('Liga Lendária');
-    expect(nomeDaLiga('Unranked')).toBe('Sem liga');
-    expect(nomeDaLiga('Nova League I')).toBe('Nova League I');
-  });
-
   it('separa quem não atacou de quem ainda tem ataque, sem os ausentes', () => {
     const p = (nome: string, feitos: number, restantes: number, ausenteAte: string | null = null) =>
       ({ nome, feitos, restantes, ausenteAte, contas: [{}] }) as Pendente;

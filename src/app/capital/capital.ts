@@ -6,18 +6,11 @@ import { ErroAoCarregar } from '../compartilhado/erro-ao-carregar';
 import { ListaPendentes } from '../compartilhado/lista-pendentes';
 import { MensagemDialogo } from '../compartilhado/mensagem-dialogo';
 import { ColetaStore } from '../core/coleta-store';
-import { data, diaEHora, falta, numero, plural } from '../core/formatos';
+import { data, diaEHora, falta, nomeDaLiga, numero, plural } from '../core/formatos';
 import { Capital as DadosDaCapital, Pendente } from '../core/modelos';
 import { cobraveis, totalDeAtaques } from '../core/pendencias';
 import { Participacao } from './participacao';
-import {
-  DISTRITOS,
-  aindaTem,
-  mensagemDoGrupo,
-  mensagemPrivada,
-  naoAtacaram,
-  nomeDaLiga,
-} from './textos';
+import { DISTRITOS, aindaTem, mensagemDoGrupo, mensagemPrivada, naoAtacaram } from './textos';
 
 @Component({
   selector: 'app-capital',

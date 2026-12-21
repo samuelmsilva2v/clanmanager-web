@@ -112,6 +112,53 @@ export interface GuerraAtual {
   }[];
 }
 
+export interface Liga {
+  temporada: string;
+  encerrada: boolean;
+  dia: number;
+  dias: number;
+  /** Nula enquanto as guerras não forem sorteadas. */
+  guerra: GuerraAtual | null;
+  proxima: {
+    dia: number;
+    inicio: string;
+    contas: { nome: string; cv: number; pessoa: string | null }[];
+  } | null;
+  classificacao: {
+    nome: string;
+    nosso: boolean;
+    estrelas: number;
+    destruicao: number;
+    vitorias: number;
+  }[];
+  resumo: {
+    nome: string;
+    cv: number;
+    pessoa: string | null;
+    dias: number;
+    ataques: number;
+    perdidos: number;
+    estrelas: number;
+    destruicaoMedia: number;
+  }[];
+}
+
+export interface LigaDoCla {
+  nome: string | null;
+  temporadas: Liga[];
+}
+
+export interface Mudanca {
+  id: string;
+  tipo: 'ENTROU' | 'SAIU' | 'PROMOVIDO' | 'REBAIXADO' | 'NOME';
+  detectadaEm: string;
+  conta: Conta;
+  pessoaId: string | null;
+  pessoa: string | null;
+  de: string | null;
+  para: string | null;
+}
+
 export interface Raide {
   inicio: string;
   fim: string;

@@ -15,24 +15,6 @@ export const DISTRITOS: Record<number, string> = {
   70000008: 'Minas dos Goblins',
 };
 
-const LIGAS: Record<string, string> = {
-  Bronze: 'Bronze',
-  Silver: 'Prata',
-  Gold: 'Ouro',
-  Crystal: 'Cristal',
-  Master: 'Mestre',
-  Champion: 'Campeão',
-  Titan: 'Titã',
-  Legend: 'Lendária',
-};
-
-/** "Titan League III" → "Liga Titã III" */
-export function nomeDaLiga(liga: string): string {
-  if (!liga || liga === 'Unranked') return 'Sem liga';
-  const [, nome, divisao] = /^(\w+) League ?(\w*)$/.exec(liga) ?? [];
-  return LIGAS[nome] ? `Liga ${LIGAS[nome]} ${divisao}`.trim() : liga;
-}
-
 export const naoAtacaram = (pendentes: Pendente[]) => pendentes.filter((p) => p.feitos === 0);
 export const aindaTem = (pendentes: Pendente[]) => pendentes.filter((p) => p.feitos > 0);
 

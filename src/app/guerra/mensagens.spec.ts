@@ -39,6 +39,12 @@ describe('mensagens da guerra', () => {
     ]);
   });
 
+  it('na Liga, diz o dia', () => {
+    expect(mensagemDoGrupo(guerra, agora, 'Liga, dia 3 de 7')).toContain(
+      '⚔️ Liga, dia 3 de 7 contra Eles: acaba',
+    );
+  });
+
   it('monta a mensagem privada e o link', () => {
     expect(mensagemPrivada(guerra, ana, agora)).toContain('você ainda tem 3 ataques (Forte 2');
     expect(linkDoWhatsapp('a & b\n', '5511')).toBe('https://wa.me/5511?text=a%20%26%20b%0A');
