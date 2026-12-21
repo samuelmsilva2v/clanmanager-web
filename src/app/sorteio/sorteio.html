@@ -1,0 +1,192 @@
+<app-cabecalho>
+  <h1 class="md:text-headline-lg">Sorteio do Passe</h1>
+  <select class="campo w-auto pr-8" aria-label="Mês do sorteio" [(ngModel)]="mes">
+    @for (m of meses; track m) {
+      <option [value]="m">{{ nomeDoMes(m) }}</option>
+    }
+  </select>
+</app-cabecalho>
+
+<main class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
+  @if (dados(); as d) {
+    <div class="grid gap-4 lg:grid-cols-12 lg:gap-6">
+      <section
+        aria-labelledby="resultado"
+        class="cartao flex items-center gap-4 p-4 md:p-6 lg:col-span-8"
+        [class.border-primary]="resultado()"
+      >
+        <span
+          class="grid size-14 shrink-0 place-items-center rounded-full"
+          [class]="resultado() ? 'bg-primary text-on-primary' : 'bg-surface-container-highest'"
+        >
+          <span class="icone text-3xl" aria-hidden="true">{{
+            resultado() ? 'workspace_premium' : 'confirmation_number'
+          }}</span>
+        </span>
+        @if (resultado(); as r) {
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-primary">Quem ganhou em {{ nomeDoMes(r.mes) }}</p>
+            <h2 id="resultado" class="wrap-anywhere md:text-headline-lg">{{ r.vencedor }}</h2>
+            <p class="text-sm text-on-surface-variant">
+              Sorteado em {{ diaEHora(r.realizadoEm) }} entre
+              {{ plural(r.participantes.length, 'pessoa', 'pessoas') }}
+              @if (r.motivo) {
+                · refeito: {{ r.motivo }}
+              }
+            </p>
+          </div>
+        } @else {
+          <div>
+            <h2 id="resultado">
+              {{
+                aptos().length
+                  ? plural(aptos().length, 'pessoa concorrendo', 'pessoas concorrendo')
+                  : 'Ninguém concorrendo ainda'
+              }}
+            </h2>
+            <p class="text-sm text-on-surface-variant">
+              @if (d.liberado) {
+                O sorteio está liberado. Todos têm a mesma chance.
+              } @else {
+                Prévia: os números mudam até o fim do mês. O sorteio é liberado em
+                {{ data(d.aPartirDe) }}.
+              }
+            </p>
+          </div>
+        }
+      </section>
+
+      <section aria-label="Ações" class="cartao flex flex-col gap-2 p-4 md:p-6 lg:col-span-4">
+        @if (resultado()) {
+          <button type="button" class="botao botao-primario" (click)="mostrarResultado()">
+            <span class="icone" aria-hidden="true">chat</span>
+            Resultado para o grupo
+          </button>
+          <button type="button" class="botao" (click)="janela.set('refazer')">
+            <span class="icone text-primary" aria-hidden="true">casino</span>
+            Refazer sorteio
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="botao botao-primario"
+            [disabled]="!d.liberado || !aptos().length || ocupado()"
+            (click)="sortear()"
+          >
+            <span class="icone" aria-hidden="true">casino</span>
+            Sortear
+          </button>
+          <button type="button" class="botao" [disabled]="!aptos().length" (click)="mostrarAptos()">
+            <span class="icone text-primary" aria-hidden="true">chat</span>
+            Concorrentes para o grupo
+          </button>
+        }
+        <button type="button" class="botao" (click)="janela.set('regras')">
+          <span class="icone text-primary" aria-hidden="true">tune</span>
+          Regras
+        </button>
+      </section>
+    </div>
+
+    @if (erro()) {
+      <p class="rounded-lg bg-error-container p-4 text-sm text-on-error-container" role="alert">
+        {{ erro() }}
+      </p>
+    }
+    <app-lacunas [periodos]="lacunas()" />
+    @if (d.contasSemDono) {
+      <p class="cartao flex flex-wrap items-center gap-x-2 border-warning/60 p-4 text-sm">
+        <span class="icone text-warning" aria-hidden="true">link_off</span>
+        {{
+          plural(d.contasSemDono, 'conta sem dono não participa', 'contas sem dono não participam')
+        }}.
+        <a routerLink="/membros" class="inline-flex min-h-6 items-center text-primary underline"
+          >Vincular em Membros</a
+        >
+      </p>
+    }
+
+    @for (grupo of grupos(); track grupo.titulo) {
+      <section [attr.aria-label]="grupo.titulo" class="flex flex-col gap-4">
+        <div>
+          <h2>
+            {{ grupo.titulo }}
+            <span class="text-on-surface-variant">({{ grupo.lista.length }})</span>
+          </h2>
+          @if (grupo.ajuda) {
+            <p class="text-sm text-on-surface-variant">{{ grupo.ajuda }}</p>
+          }
+        </div>
+        <ul class="flex flex-col gap-2">
+          @for (c of grupo.lista; track c.pessoaId) {
+            <li>
+              <app-cartao-candidato
+                [candidato]="c"
+                (ajustar)="decisao.set({ candidato: c, incluir: $event })"
+                (desfazer)="desfazer(c)"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p class="cartao p-6 text-sm text-on-surface-variant">
+        Nenhuma pessoa cadastrada tem conta no clã. Cadastre em Membros para poder sortear.
+      </p>
+    }
+
+    @if (historico().length) {
+      <section aria-labelledby="historico" class="flex flex-col gap-4">
+        <h2 id="historico">Sorteios anteriores</h2>
+        <ul class="cartao divide-y divide-outline-variant">
+          @for (r of historico(); track r.realizadoEm) {
+            <li class="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 text-sm md:px-6">
+              <span class="w-44 first-letter:uppercase">{{ nomeDoMes(r.mes) }}</span>
+              <span class="flex-1 font-semibold text-primary">{{ r.vencedor }}</span>
+              <span class="text-on-surface-variant">
+                {{ plural(r.participantes.length, 'participante', 'participantes') }} ·
+                {{ diaEHora(r.realizadoEm) }}
+                @if (r.mes === mes()) {
+                  · substituído
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (decisao(); as dec) {
+      <app-motivo-dialogo
+        [titulo]="(dec.incluir ? 'Incluir ' : 'Excluir ') + dec.candidato.nome"
+        [descricao]="
+          dec.incluir
+            ? 'A pessoa concorre neste mês, mesmo sem cumprir todos os requisitos.'
+            : 'A pessoa fica fora do sorteio deste mês.'
+        "
+        [acao]="ajustar"
+        (fechar)="decisao.set(null)"
+      />
+    }
+    @switch (janela()) {
+      @case ('refazer') {
+        <app-motivo-dialogo
+          titulo="Refazer sorteio"
+          descricao="O resultado novo passa a valer. O atual continua no histórico."
+          [acao]="refazer"
+          (fechar)="janela.set(null)"
+        />
+      }
+      @case ('regras') {
+        <app-regras-dialogo (salvo)="salvouRegras()" (fechar)="janela.set(null)" />
+      }
+    }
+    @if (mensagem(); as texto) {
+      <app-mensagem-dialogo [texto]="texto" (fechar)="mensagem.set(null)" />
+    }
+  } @else if (sorteio.error()) {
+    <app-erro-ao-carregar [erro]="sorteio.error()" (tentar)="sorteio.reload()" />
+  } @else {
+    <p class="text-sm text-on-surface-variant" role="status">Carregando…</p>
+  }
+</main>

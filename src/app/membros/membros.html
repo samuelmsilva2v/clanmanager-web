@@ -71,16 +71,16 @@
             [(ngModel)]="busca"
           />
         </label>
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Situação">
-          @for (filtro of filtros; track filtro.nome) {
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filtro">
+          @for (f of filtros; track f.nome) {
             <button
               type="button"
               class="botao px-3 text-xs md:px-4"
-              [class.botao-primario]="situacao() === filtro.situacao"
-              [attr.aria-pressed]="situacao() === filtro.situacao"
-              (click)="situacao.set(filtro.situacao)"
+              [class.botao-primario]="filtro() === f.valor"
+              [attr.aria-pressed]="filtro() === f.valor"
+              (click)="filtro.set(f.valor)"
             >
-              {{ filtro.nome }}
+              {{ f.nome }}
             </button>
           }
         </div>
@@ -133,6 +133,16 @@
                   aria-hidden="true"
                   >chevron_right</span
                 >
+                @if (pessoa.alertas.length) {
+                  <span class="order-6 col-span-2 flex flex-wrap gap-2 md:order-0 md:col-span-5">
+                    @for (alerta of pessoa.alertas; track alerta) {
+                      <span class="selo bg-error-container text-on-error-container">
+                        <span class="icone text-base" aria-hidden="true">warning</span>
+                        {{ alerta }}
+                      </span>
+                    }
+                  </span>
+                }
               </a>
             </li>
           } @empty {

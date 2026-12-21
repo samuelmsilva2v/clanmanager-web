@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 
+import { Agenda } from '../compartilhado/agenda';
 import { Cabecalho } from '../compartilhado/cabecalho';
 import { ErroAoCarregar } from '../compartilhado/erro-ao-carregar';
 import { ListaPendentes } from '../compartilhado/lista-pendentes';
@@ -13,7 +14,7 @@ import { mensagemDoGrupo, mensagemPrivada } from './mensagens';
 
 @Component({
   selector: 'app-guerra',
-  imports: [Cabecalho, ErroAoCarregar, ListaPendentes, MensagemDialogo],
+  imports: [Agenda, Cabecalho, ErroAoCarregar, ListaPendentes, MensagemDialogo],
   templateUrl: './guerra.html',
 })
 export class Guerra {

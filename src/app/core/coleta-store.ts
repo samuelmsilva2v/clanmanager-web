@@ -20,6 +20,7 @@ export class ColetaStore {
   readonly ultimaComSucesso = computed(() => this.dados()?.ultimaComSucesso);
   /** Muda a cada coleta: as telas recarregam quando isso muda. */
   readonly versao = computed(() => this.dados()?.ultima?.fim);
+  readonly lacunas = computed(() => this.dados()?.lacunas ?? []);
   readonly problemas = computed(() => {
     const falha = this.falha();
     return falha ? [falha] : (this.dados()?.ultima?.erros ?? []);

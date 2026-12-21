@@ -23,6 +23,7 @@ export interface Pessoa {
   aceitaDeVolta: AceitaDeVolta | null;
   contaPrincipal: string | null;
   contas: Conta[];
+  alertas: string[];
 }
 
 export type PessoaForm = Pick<
@@ -182,4 +183,47 @@ export interface Coleta {
 export interface SituacaoDaColeta {
   ultima: Coleta | null;
   ultimaComSucesso: string | null;
+  /** Mais de um dia sem coleta, do mais recente para o mais antigo. */
+  lacunas: { de: string; ate: string }[];
+}
+
+export interface Regras {
+  jogosMinimo: number;
+  ataquesNaRaide: number;
+  doacoesNoMes: number;
+  diasNoCla: number;
+  diasSemAtividade: number;
+}
+
+export interface Requisito {
+  estado: 'CUMPRIDO' | 'NAO_CUMPRIDO' | 'SEM_DADOS' | 'IGNORADO';
+  detalhe: string;
+}
+
+export interface Candidato {
+  pessoaId: string;
+  nome: string;
+  participa: boolean;
+  grupo: 'APTO' | 'DECIDIR' | 'NAO_APTO';
+  impedimento: string | null;
+  ajuste: { incluir: boolean; motivo: string } | null;
+  requisitos: Record<'guerra' | 'raide' | 'jogos' | 'doacoes' | 'tempoDeCla', Requisito>;
+}
+
+export interface SorteioRealizado {
+  mes: string;
+  realizadoEm: string;
+  motivo: string | null;
+  vencedor: string;
+  participantes: string[];
+}
+
+export interface Sorteio {
+  mes: string;
+  aPartirDe: string;
+  liberado: boolean;
+  contasSemDono: number;
+  candidatos: Candidato[];
+  /** Todos os meses, do mais recente para o mais antigo; em cada mês vale o primeiro. */
+  realizados: SorteioRealizado[];
 }

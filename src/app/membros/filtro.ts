@@ -1,12 +1,14 @@
 import { semAcento } from '../core/formatos';
 import { Pessoa, Situacao } from '../core/modelos';
 
-/** Pessoas na situação pedida cujo nome, conta ou tag contém o texto. */
-export function filtrar(pessoas: Pessoa[], busca: string, situacao: Situacao | null): Pessoa[] {
+export type Filtro = Situacao | 'ALERTA' | null;
+
+/** Pessoas que passam no filtro e cujo nome, conta ou tag contém o texto. */
+export function filtrar(pessoas: Pessoa[], busca: string, filtro: Filtro): Pessoa[] {
   const texto = semAcento(busca.trim());
   return pessoas.filter(
     (p) =>
-      (!situacao || p.situacao === situacao) &&
+      (!filtro || (filtro === 'ALERTA' ? p.alertas.length > 0 : p.situacao === filtro)) &&
       [p.nome, ...p.contas.flatMap((c) => [c.nome, c.tag])].some((t) =>
         semAcento(t).includes(texto),
       ),

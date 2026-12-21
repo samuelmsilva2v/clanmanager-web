@@ -22,6 +22,7 @@
 </app-cabecalho>
 
 <main class="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-8">
+  <app-agenda />
   @if (dados(); as g) {
     @if (g.parcial) {
       <p class="rounded-lg bg-warning-container p-4 text-sm text-on-warning-container">

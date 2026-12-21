@@ -95,7 +95,7 @@ export class App {
     { nome: 'Liga', icone: 'emoji_events' },
     { nome: 'Capital', icone: 'castle', rota: '/capital' },
     { nome: 'Jogos', icone: 'sports_esports', rota: '/jogos' },
-    { nome: 'Sorteio', icone: 'confirmation_number' },
+    { nome: 'Sorteio', icone: 'confirmation_number', rota: '/sorteio' },
     { nome: 'Membros', icone: 'group', rota: '/membros' },
     { nome: 'Mudanças', icone: 'history' },
   ];

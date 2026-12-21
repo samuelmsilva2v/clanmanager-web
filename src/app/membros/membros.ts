@@ -9,8 +9,8 @@ import { PessoaDialogo } from '../compartilhado/pessoa-dialogo';
 import { SeloSituacao } from '../compartilhado/selo-situacao';
 import { ColetaStore } from '../core/coleta-store';
 import { nomeDoCargo } from '../core/formatos';
-import { Conta, Membros as DadosDosMembros, Situacao } from '../core/modelos';
-import { filtrar } from './filtro';
+import { Conta, Membros as DadosDosMembros } from '../core/modelos';
+import { Filtro, filtrar } from './filtro';
 import { VincularDialogo } from './vincular-dialogo';
 
 @Component({
@@ -31,13 +31,14 @@ export class Membros {
   private readonly router = inject(Router);
   protected readonly membros = httpResource<DadosDosMembros>(() => '/api/pessoas');
 
-  protected readonly filtros: { nome: string; situacao: Situacao | null }[] = [
-    { nome: 'Todos', situacao: null },
-    { nome: 'Ativos', situacao: 'ATIVO' },
-    { nome: 'Ausentes', situacao: 'AUSENTE' },
-    { nome: 'Ex-membros', situacao: 'EX_MEMBRO' },
+  protected readonly filtros: { nome: string; valor: Filtro }[] = [
+    { nome: 'Todos', valor: null },
+    { nome: 'Ativos', valor: 'ATIVO' },
+    { nome: 'Ausentes', valor: 'AUSENTE' },
+    { nome: 'Ex-membros', valor: 'EX_MEMBRO' },
+    { nome: 'Com alerta', valor: 'ALERTA' },
   ];
-  protected readonly situacao = signal<Situacao | null>(null);
+  protected readonly filtro = signal<Filtro>(null);
   protected readonly busca = signal('');
   protected readonly criando = signal(false);
   protected readonly vinculando = signal<Conta | null>(null);
@@ -46,7 +47,7 @@ export class Membros {
     this.membros.hasValue() ? this.membros.value() : undefined,
   );
   protected readonly visiveis = computed(() =>
-    filtrar(this.dados()?.pessoas ?? [], this.busca(), this.situacao()),
+    filtrar(this.dados()?.pessoas ?? [], this.busca(), this.filtro()),
   );
   protected readonly contasNoCla = computed(() => {
     const dados = this.dados();

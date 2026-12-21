@@ -29,6 +29,16 @@
             · Saiu em {{ data(pessoa.saiuEm) }}
           }
         </p>
+        @if (pessoa.alertas.length) {
+          <p class="flex flex-wrap gap-2">
+            @for (alerta of pessoa.alertas; track alerta) {
+              <span class="selo bg-error-container text-on-error-container">
+                <span class="icone text-base" aria-hidden="true">warning</span>
+                {{ alerta }}
+              </span>
+            }
+          </p>
+        }
         @if (pessoa.situacao === 'EX_MEMBRO' && (pessoa.saidaMotivo || pessoa.aceitaDeVolta)) {
           <p class="text-sm text-on-surface-variant">
             @if (pessoa.saidaMotivo) {
